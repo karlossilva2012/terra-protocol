@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TERRA Protocol — 1 Token. 1 Árvore. Real.</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,600&family=Azeret+Mono:wght@300;400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────
+   DESIGN SYSTEM
+───────────────────────────────────── */
+:root {
+  --ink:      #060e08;
+  --forest:   #0d1f12;
+  --canopy:   #122a18;
+  --moss:     #1c4226;
+  --leaf:     #2d7a45;
+  --biolum:   #3dff7a;
+  --biolum2:  #a8ffcc;
+  --amber:    #d4a843;
+  --amber2:   #f0cc78;
+  --cream:    #eef5f0;
+  --mist:     rgba(238,245,240,0.5);
+  --ghost:    rgba(238,245,240,0.25);
+  --mono:     'Azeret Mono', monospace;
+  --serif:    'Cormorant Garamond', serif;
+  --body:     'Jost', sans-serif;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--body);
+  background: var(--ink);
+  color: var(--cream);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CUSTOM CURSOR ── */
+.cursor {
+  position: fixed;
+  width: 8px; height: 8px;
+  background: var(--biolum);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease, opacity 0.2s ease;
+  mix-blend-mode: screen;
+}
+.cursor-ring {
+  position: fixed;
+  width: 32px; height: 32px;
+  border: 1px solid rgba(61,255,122,0.4);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease;
+}
+body:hover .cursor { opacity: 1; }
+
+/* ── GRAIN OVERLAY ── */
+body::before {
+  content:'';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9000;
+  opacity: 0.6;
+}
+
+/* ─────────────────────────────────────
+   NAV
+───────────────────────────────────── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 20px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(to bottom, rgba(6,14,8,0.95), transparent);
+  backdrop-filter: blur(2px);
+}
+
+.nav-logo {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--biolum);
+  text-transform: uppercase;
+}
+
+.nav-links {
+  display: flex;
+  gap: 36px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--mist);
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--biolum); }
+
+.nav-cta {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--biolum);
+  padding: 10px 22px;
+  border-radius: 100px;
+  border: none;
+  cursor: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.nav-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 30px rgba(61,255,122,0.35);
+}
+
+@media(max-width:768px) {
+  nav { padding: 16px 20px; }
+  .nav-links { display: none; }
+}
+
+/* ─────────────────────────────────────
+   HERO
+───────────────────────────────────── */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 120px 48px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Radial bg glow */
+.hero::after {
+  content: '';
+  position: absolute;
+  top: -20%; left: -10%;
+  width: 70%; height: 100%;
+  background: radial-gradient(ellipse, rgba(29,66,36,0.5) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-left { position: relative; z-index: 2; }
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--biolum);
+  text-transform: uppercase;
+  margin-bottom: 32px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.2s forwards;
+}
+
+.live-dot {
+  width: 7px; height: 7px;
+  background: var(--biolum);
+  border-radius: 50%;
+  animation: livePulse 2s ease infinite;
+}
+
+@keyframes livePulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(61,255,122,0.6); }
+  50% { box-shadow: 0 0 0 6px rgba(61,255,122,0); }
+}
+
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(52px, 7vw, 96px);
+  font-weight: 300;
+  line-height: 1.0;
+  letter-spacing: -1px;
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeUp 0.9s ease 0.4s forwards;
+}
+
+.hero h1 em {
+  font-style: italic;
+  color: var(--biolum);
+  display: block;
+}
+
+.hero h1 span.amber { color: var(--amber2); }
+
+.hero-sub {
+  font-family: var(--body);
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--mist);
+  max-width: 440px;
+  margin-bottom: 48px;
+  opacity: 0;
+  animation: fadeUp 0.9s ease 0.6s forwards;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 0.9s ease 0.8s forwards;
+}
+
+.btn-primary {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--biolum);
+  padding: 14px 32px;
+  border-radius: 100px;
+  border: none;
+  cursor: none;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+  display: inline-block;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(61,255,122,0.4);
+}
+
+.btn-ghost {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--mist);
+  background: transparent;
+  padding: 14px 24px;
+  border-radius: 100px;
+  border: 1px solid rgba(238,245,240,0.15);
+  cursor: none;
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s;
+  display: inline-block;
+}
+.btn-ghost:hover { border-color: var(--biolum); color: var(--biolum); }
+
+/* Stats row */
+.hero-stats {
+  display: flex;
+  gap: 40px;
+  margin-top: 64px;
+  padding-top: 40px;
+  border-top: 1px solid rgba(238,245,240,0.08);
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 0.9s ease 1s forwards;
+}
+
+.stat { }
+.stat-num {
+  font-family: var(--serif);
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--biolum);
+  display: block;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--ghost);
+  text-transform: uppercase;
+}
+
+/* ── HERO RIGHT — TREE ANIMATION ── */
+.hero-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  opacity: 0;
+  animation: fadeIn 1.2s ease 0.6s forwards;
+}
+
+.tree-container {
+  position: relative;
+  width: 360px;
+  height: 480px;
+}
+
+/* Animated SVG tree */
+.tree-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 40px rgba(61,255,122,0.2));
+}
+
+/* Orbit rings around tree */
+.orbit {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(61,255,122,0.08);
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  animation: orbitSpin linear infinite;
+}
+.orbit:nth-child(1) { width: 300px; height: 300px; animation-duration: 20s; }
+.orbit:nth-child(2) { width: 400px; height: 400px; animation-duration: 35s; animation-direction: reverse; border-color: rgba(212,168,67,0.06); }
+
+@keyframes orbitSpin { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+/* GPS data nodes */
+.gps-node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--biolum);
+  opacity: 0;
+  animation: nodeAppear 0.6s ease forwards;
+}
+.gps-node-dot {
+  width: 6px; height: 6px;
+  background: var(--biolum);
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px var(--biolum);
+}
+.gps-node:nth-child(3) { top: 15%; right: -20px; animation-delay: 1.5s; }
+.gps-node:nth-child(4) { bottom: 25%; left: -30px; animation-delay: 2s; }
+.gps-node:nth-child(5) { top: 50%; right: -40px; animation-delay: 2.5s; }
+
+@keyframes nodeAppear { from { opacity:0; transform:translateX(10px); } to { opacity:1; transform:translateX(0); } }
+
+@media(max-width:900px) {
+  .hero { grid-template-columns: 1fr; padding: 100px 20px 60px; }
+  .hero-right { display: none; }
+}
+
+/* ─────────────────────────────────────
+   SECTION COMMON
+───────────────────────────────────── */
+section { padding: 120px 48px; max-width: 1280px; margin: 0 auto; }
+
+.section-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--biolum);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-tag::before {
+  content: '';
+  width: 24px; height: 1px;
+  background: var(--biolum);
+  opacity: 0.5;
+}
+
+h2.section-title {
+  font-family: var(--serif);
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 300;
+  line-height: 1.1;
+  margin-bottom: 20px;
+}
+
+h2.section-title em { font-style: italic; color: var(--biolum); }
+
+.section-lead {
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--mist);
+  max-width: 600px;
+  font-weight: 300;
+}
+
+/* Full-width divider */
+.divider-full {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(61,255,122,0.15), transparent);
+}
+
+/* ─────────────────────────────────────
+   HOW IT WORKS
+───────────────────────────────────── */
+.how-section { background: var(--forest); padding: 120px 0; max-width: 100%; }
+.how-inner { max-width: 1280px; margin: 0 auto; padding: 0 48px; }
+
+.steps-flow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin-top: 72px;
+  position: relative;
+}
+
+/* Connecting line */
+.steps-flow::before {
+  content: '';
+  position: absolute;
+  top: 48px; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(to right, var(--biolum), var(--amber), var(--biolum));
+  opacity: 0.2;
+}
+
+.step-item {
+  padding: 0 24px;
+  position: relative;
+  text-align: center;
+}
+
+.step-num {
+  width: 96px; height: 96px;
+  border-radius: 50%;
+  border: 1px solid rgba(61,255,122,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 28px;
+  font-size: 36px;
+  position: relative;
+  background: var(--canopy);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.step-item:hover .step-num {
+  border-color: var(--biolum);
+  box-shadow: 0 0 40px rgba(61,255,122,0.2);
+}
+
+.step-item h3 {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--cream);
+}
+
+.step-item p {
+  font-size: 14px;
+  color: var(--mist);
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+@media(max-width:768px) {
+  .steps-flow { grid-template-columns: 1fr 1fr; gap: 40px; }
+  .steps-flow::before { display: none; }
+}
+@media(max-width:480px) {
+  .steps-flow { grid-template-columns: 1fr; }
+}
+
+/* ─────────────────────────────────────
+   MAP SECTION
+───────────────────────────────────── */
+.map-section {
+  padding: 120px 0;
+  max-width: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--ink) 0%, var(--forest) 100%);
+}
+
+.map-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 48px;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 80px;
+  align-items: center;
+}
+
+@media(max-width:900px) {
+  .map-inner { grid-template-columns: 1fr; }
+}
+
+.map-info .section-lead { max-width: 100%; }
+
+.map-zones {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.zone-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  background: rgba(61,255,122,0.04);
+  border: 1px solid rgba(61,255,122,0.1);
+  border-radius: 12px;
+  transition: background 0.2s;
+  cursor: default;
+}
+.zone-row:hover { background: rgba(61,255,122,0.08); }
+
+.zone-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: zonePulse 3s ease infinite;
+}
+@keyframes zonePulse {
+  0%,100% { opacity:1; } 50% { opacity:0.4; }
+}
+
+.zone-name {
+  font-family: var(--body);
+  font-size: 14px;
+  color: var(--cream);
+  flex: 1;
+}
+
+.zone-trees {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--biolum);
+}
+
+/* ── SVG MAP of Portugal ── */
+.map-visual {
+  position: relative;
+}
+
+.map-frame {
+  background: var(--canopy);
+  border: 1px solid rgba(61,255,122,0.12);
+  border-radius: 24px;
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.map-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 40% 60%, rgba(61,255,122,0.05), transparent 70%);
+}
+
+.portugal-map {
+  width: 100%;
+  height: auto;
+  max-height: 500px;
+}
+
+/* Pulsing map pins */
+.map-pin {
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.map-pin:hover { transform: scale(1.3); transform-origin: center bottom; }
+.map-pin:hover .pin-tooltip { opacity: 1; transform: translateY(-4px); }
+
+.pin-pulse {
+  animation: pinPulse 2.5s ease infinite;
+}
+@keyframes pinPulse {
+  0%,100% { opacity:1; r: 8; }
+  50% { opacity:0.3; r: 14; }
+}
+
+.pin-tooltip {
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+
+.map-legend {
+  display: flex;
+  gap: 20px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--mist);
+  letter-spacing: 1px;
+}
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* ─────────────────────────────────────
+   TOKENOMICS
+───────────────────────────────────── */
+.token-section { background: var(--forest); padding: 120px 0; max-width: 100%; }
+.token-inner { max-width: 1280px; margin: 0 auto; padding: 0 48px; }
+
+.token-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 64px;
+}
+
+@media(max-width:768px) { .token-grid { grid-template-columns: 1fr; } }
+@media(max-width:1024px) and (min-width:769px) { .token-grid { grid-template-columns: 1fr 1fr; } }
+
+.token-card {
+  background: var(--canopy);
+  border: 1px solid rgba(61,255,122,0.1);
+  border-radius: 20px;
+  padding: 32px;
+  transition: transform 0.3s ease, border-color 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.token-card:hover { transform: translateY(-4px); border-color: rgba(61,255,122,0.3); }
+.token-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(to right, transparent, rgba(61,255,122,0.4), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.token-card:hover::before { opacity: 1; }
+
+.token-card-icon { font-size: 28px; margin-bottom: 20px; display: block; }
+.token-card-value {
+  font-family: var(--serif);
+  font-size: 40px;
+  font-weight: 600;
+  color: var(--biolum);
+  display: block;
+  margin-bottom: 6px;
+  line-height: 1;
+}
+.token-card-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--mist);
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 16px;
+}
+.token-card-desc {
+  font-size: 13px;
+  color: var(--ghost);
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+/* Donut */
+.token-donut-card {
+  grid-column: span 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.donut-svg { width: 180px; height: 180px; margin-bottom: 24px; }
+.donut-svg circle { fill: none; stroke-width: 28; }
+
+.donut-label {
+  text-anchor: middle;
+  font-family: var(--mono);
+  font-size: 10px;
+  fill: rgba(238,245,240,0.4);
+  letter-spacing: 1px;
+}
+
+.legend-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.legend-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--mist);
+}
+.legend-swatch {
+  width: 10px; height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ─────────────────────────────────────
+   EMAIL CAPTURE
+───────────────────────────────────── */
+.email-section {
+  padding: 0;
+  max-width: 100%;
+  background: linear-gradient(135deg, var(--canopy), var(--moss));
+  position: relative;
+  overflow: hidden;
+}
+
+.email-section::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -10%;
+  width: 60%; height: 200%;
+  background: radial-gradient(ellipse, rgba(61,255,122,0.06), transparent 60%);
+  pointer-events: none;
+}
+
+.email-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 100px 48px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+
+@media(max-width:900px) { .email-inner { grid-template-columns: 1fr; } }
+
+.email-info h2 {
+  font-family: var(--serif);
+  font-size: clamp(36px, 4vw, 56px);
+  font-weight: 300;
+  line-height: 1.1;
+  margin-bottom: 20px;
+}
+.email-info h2 em { font-style: italic; color: var(--biolum); }
+
+.email-perks {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.perk {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  font-size: 14px;
+  color: var(--mist);
+  font-weight: 300;
+  line-height: 1.6;
+}
+.perk-icon {
+  width: 28px; height: 28px;
+  background: rgba(61,255,122,0.1);
+  border: 1px solid rgba(61,255,122,0.2);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+/* Form */
+.email-form-wrap {
+  background: rgba(6,14,8,0.6);
+  border: 1px solid rgba(61,255,122,0.15);
+  border-radius: 24px;
+  padding: 48px 40px;
+  backdrop-filter: blur(10px);
+  position: relative;
+}
+
+.form-title {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.form-subtitle {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--mist);
+  text-transform: uppercase;
+  margin-bottom: 36px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+.form-group label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--mist);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.form-group input, .form-group select {
+  width: 100%;
+  background: rgba(61,255,122,0.04);
+  border: 1px solid rgba(61,255,122,0.15);
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-family: var(--body);
+  font-size: 15px;
+  color: var(--cream);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  cursor: none;
+}
+.form-group input:focus, .form-group select:focus {
+  border-color: rgba(61,255,122,0.5);
+  box-shadow: 0 0 0 3px rgba(61,255,122,0.08);
+}
+.form-group input::placeholder { color: var(--ghost); }
+.form-group select option { background: var(--canopy); color: var(--cream); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.form-submit {
+  width: 100%;
+  background: var(--biolum);
+  color: var(--ink);
+  border: none;
+  border-radius: 12px;
+  padding: 16px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 500;
+  cursor: none;
+  margin-top: 8px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.form-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(61,255,122,0.4);
+}
+.form-submit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, transparent 0%, rgba(255,255,255,0.15) 50%, transparent 100%);
+  transform: translateX(-100%);
+  transition: transform 0.4s ease;
+}
+.form-submit:hover::after { transform: translateX(100%); }
+
+.form-note {
+  margin-top: 16px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ghost);
+  letter-spacing: 1px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* Success state */
+.form-success {
+  display: none;
+  text-align: center;
+  padding: 20px 0;
+}
+.form-success .success-icon { font-size: 48px; margin-bottom: 16px; display: block; }
+.form-success h3 {
+  font-family: var(--serif);
+  font-size: 28px;
+  color: var(--biolum);
+  margin-bottom: 8px;
+}
+.form-success p { font-size: 14px; color: var(--mist); }
+
+/* Counter */
+.counter-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(61,255,122,0.08);
+  border: 1px solid rgba(61,255,122,0.2);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--biolum);
+  margin-bottom: 28px;
+}
+
+/* ─────────────────────────────────────
+   WHITEPAPER
+───────────────────────────────────── */
+.wp-section { padding: 120px 48px; max-width: 1280px; margin: 0 auto; }
+
+.wp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  margin-top: 64px;
+}
+
+@media(max-width:768px) { .wp-grid { grid-template-columns: 1fr; } }
+
+.wp-card {
+  background: var(--canopy);
+  border: 1px solid rgba(238,245,240,0.06);
+  border-radius: 20px;
+  padding: 40px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s, border-color 0.3s;
+  text-decoration: none;
+  display: block;
+  color: inherit;
+}
+.wp-card:hover { transform: translateY(-4px); border-color: rgba(61,255,122,0.2); }
+
+.wp-card-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--amber);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.wp-card h3 {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.wp-card p {
+  font-size: 14px;
+  color: var(--mist);
+  line-height: 1.7;
+  font-weight: 300;
+  margin-bottom: 28px;
+}
+.wp-card-link {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--biolum);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wp-card-link::after { content: '→'; }
+
+.wp-card-bg {
+  position: absolute;
+  bottom: -20px; right: -20px;
+  font-size: 120px;
+  opacity: 0.05;
+  line-height: 1;
+}
+
+/* ─────────────────────────────────────
+   FOOTER
+───────────────────────────────────── */
+footer {
+  background: var(--ink);
+  border-top: 1px solid rgba(238,245,240,0.06);
+  padding: 60px 48px 40px;
+  max-width: 100%;
+}
+
+.footer-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 60px;
+  margin-bottom: 60px;
+}
+
+@media(max-width:768px) {
+  .footer-inner { grid-template-columns: 1fr; gap: 40px; }
+}
+
+.footer-brand .logo {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--biolum);
+  letter-spacing: 2px;
+  display: block;
+  margin-bottom: 16px;
+}
+.footer-brand p {
+  font-size: 14px;
+  color: var(--ghost);
+  line-height: 1.7;
+  font-weight: 300;
+  max-width: 300px;
+}
+
+.footer-col h4 {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--mist);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.footer-col a {
+  display: block;
+  font-size: 14px;
+  color: var(--ghost);
+  text-decoration: none;
+  margin-bottom: 10px;
+  transition: color 0.2s;
+}
+.footer-col a:hover { color: var(--biolum); }
+
+.footer-bottom {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-top: 30px;
+  border-top: 1px solid rgba(238,245,240,0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.footer-bottom span {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--ghost);
+}
+
+/* ─────────────────────────────────────
+   ANIMATIONS
+───────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media(max-width:480px) {
+  section { padding: 80px 20px; }
+  nav { padding: 16px 20px; }
+  .form-row { grid-template-columns: 1fr; }
+  .email-form-wrap { padding: 32px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-logo">TERRA</div>
+  <ul class="nav-links">
+    <li><a href="#how">Como Funciona</a></li>
+    <li><a href="#map">Mapa</a></li>
+    <li><a href="#tokenomics">Token</a></li>
+    <li><a href="#whitepaper">Whitepaper</a></li>
+  </ul>
+  <a href="#notify" class="nav-cta">Pré-Registo</a>
+</nav>
+
+<!-- ── HERO ── -->
+<section style="padding:0; max-width:100%;">
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">
+      <span class="live-dot"></span>
+      Testnet live · Polygon Mumbai
+    </div>
+
+    <h1>
+      1 Token.<br>
+      <em>1 Árvore.</em>
+      <span class="amber">Real.</span>
+    </h1>
+
+    <p class="hero-sub">
+      O TERRA Protocol liga cada token $TRE a uma árvore física em Portugal — com coordenadas GPS na blockchain e verificação por satélite a cada 10 dias.
+    </p>
+
+    <div class="hero-actions">
+      <a href="#notify" class="btn-primary">Quero Participar</a>
+      <a href="#how" class="btn-ghost">Como Funciona</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num" id="treeCounter">0</span>
+        <span class="stat-label">Árvores Alvo</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">$0.05</span>
+        <span class="stat-label">Preço ICO</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">< $0.01</span>
+        <span class="stat-label">Gas Fee</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="tree-container">
+      <div class="orbit"></div>
+      <div class="orbit"></div>
+
+      <!-- GPS nodes -->
+      <div class="gps-node">
+        <div class="gps-node-dot"></div>
+        38.7°N 9.1°W
+      </div>
+      <div class="gps-node">
+        <div class="gps-node-dot"></div>
+        ID: TRE-00847
+      </div>
+      <div class="gps-node">
+        <div class="gps-node-dot"></div>
+        ✓ Verified
+      </div>
+
+      <!-- SVG Animated Tree -->
+      <svg class="tree-svg" viewBox="0 0 360 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#3dff7a" stop-opacity="0.15"/>
+            <stop offset="100%" stop-color="#3dff7a" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+            <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <linearGradient id="trunkGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4a7c59"/>
+            <stop offset="100%" stop-color="#2d4a37"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Glow bg -->
+        <ellipse cx="180" cy="280" rx="120" ry="120" fill="url(#glowGrad)"/>
+
+        <!-- Ground -->
+        <ellipse cx="180" cy="400" rx="80" ry="12" fill="#1c4226" opacity="0.5"/>
+
+        <!-- Trunk -->
+        <path d="M165 400 L158 300 L155 260 L162 240 L170 240 L178 240 L186 240 L194 240 L200 260 L197 300 L190 400 Z"
+              fill="url(#trunkGrad)" filter="url(#glow)"/>
+
+        <!-- Roots -->
+        <path d="M165 400 Q145 410 130 420" stroke="#2d4a37" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+        <path d="M190 400 Q210 408 225 418" stroke="#2d4a37" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+        <path d="M178 400 Q175 415 170 430" stroke="#2d4a37" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+
+        <!-- Branches -->
+        <path d="M165 320 Q140 305 120 310" stroke="#4a7c59" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+        <path d="M190 340 Q215 320 235 328" stroke="#4a7c59" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+        <path d="M170 290 Q150 270 135 275" stroke="#4a7c59" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+        <path d="M188 300 Q208 280 222 285" stroke="#4a7c59" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+
+        <!-- Canopy layers - outer -->
+        <path d="M180 80 Q110 130 85 200 Q75 240 90 270 Q120 300 180 295 Q240 300 270 270 Q285 240 275 200 Q250 130 180 80 Z"
+              fill="#1c5c30" opacity="0.9" filter="url(#glow)"/>
+
+        <!-- Canopy middle -->
+        <path d="M180 110 Q120 155 100 220 Q90 255 108 278 Q138 298 180 294 Q222 298 252 278 Q270 255 260 220 Q240 155 180 110 Z"
+              fill="#25703d" opacity="0.9"/>
+
+        <!-- Canopy inner / bright -->
+        <path d="M180 145 Q135 182 120 238 Q115 262 132 278 Q155 292 180 290 Q205 292 228 278 Q245 262 240 238 Q225 182 180 145 Z"
+              fill="#2d8a4a" opacity="0.95" filter="url(#glow)"/>
+
+        <!-- Highlight cluster top -->
+        <path d="M180 120 Q158 140 152 168 Q162 156 180 148 Q198 156 208 168 Q202 140 180 120 Z"
+              fill="#3dff7a" opacity="0.15"/>
+
+        <!-- Shimmering leaves (animated) -->
+        <g filter="url(#glow)">
+          <circle cx="150" cy="170" r="18" fill="#3dff7a" opacity="0.08">
+            <animate attributeName="opacity" values="0.08;0.18;0.08" dur="4s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="210" cy="190" r="22" fill="#3dff7a" opacity="0.06">
+            <animate attributeName="opacity" values="0.06;0.14;0.06" dur="5s" begin="1s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="178" cy="140" r="16" fill="#3dff7a" opacity="0.1">
+            <animate attributeName="opacity" values="0.1;0.22;0.1" dur="3.5s" begin="0.5s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="130" cy="220" r="20" fill="#3dff7a" opacity="0.07">
+            <animate attributeName="opacity" values="0.07;0.15;0.07" dur="4.5s" begin="2s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="228" cy="215" r="18" fill="#3dff7a" opacity="0.07">
+            <animate attributeName="opacity" values="0.07;0.16;0.07" dur="6s" begin="1.5s" repeatCount="indefinite"/>
+          </circle>
+        </g>
+
+        <!-- Token badge floating -->
+        <g transform="translate(240, 140)" opacity="0">
+          <animate attributeName="opacity" values="0;1" dur="0.5s" begin="2s" fill="freeze"/>
+          <animate attributeName="transform" values="translate(240,148);translate(240,140)" dur="3s" repeatCount="indefinite"/>
+          <rect x="0" y="0" width="88" height="32" rx="16" fill="#0d1f12" stroke="#3dff7a" stroke-width="1" stroke-opacity="0.4"/>
+          <text x="44" y="20" text-anchor="middle" font-family="monospace" font-size="10" fill="#3dff7a" letter-spacing="1">$TRE · #847</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div>
+</section>
+
+<div class="divider-full"></div>
+
+<!-- ── HOW IT WORKS ── -->
+<div class="how-section" id="how">
+  <div class="how-inner">
+    <div class="section-tag reveal">Como Funciona</div>
+    <h2 class="section-title reveal">Do token à <em>floresta</em>.</h2>
+    <p class="section-lead reveal">Um processo simples, transparente e verificável. Cada passo é público e imutável na blockchain.</p>
+
+    <div class="steps-flow">
+      <div class="step-item reveal">
+        <div class="step-num">🪙</div>
+        <h3>Compras $TRE</h3>
+        <p>Adquires tokens na exchange. O preço cobre o custo real de plantar e monitorizar uma árvore em Portugal.</p>
+      </div>
+      <div class="step-item reveal" style="transition-delay:0.1s">
+        <div class="step-num">🌱</div>
+        <h3>Árvore é Plantada</h3>
+        <p>A nossa parceira ReflorestarPT planta a tua árvore. As coordenadas GPS ficam registadas permanentemente na Polygon.</p>
+      </div>
+      <div class="step-item reveal" style="transition-delay:0.2s">
+        <div class="step-num">🛰</div>
+        <h3>Satélite Verifica</h3>
+        <p>A cada 10 dias, o satélite ESA Sentinel-2 confirma que a tua árvore está viva e a crescer. Automático e público.</p>
+      </div>
+      <div class="step-item reveal" style="transition-delay:0.3s">
+        <div class="step-num">💰</div>
+        <h3>Carbono = Valor</h3>
+        <p>Cada árvore matura gera créditos de carbono vendidos a empresas. 30% da receita vai para os detentores de $TRE.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider-full"></div>
+
+<!-- ── MAP ── -->
+<div class="map-section" id="map">
+  <div class="map-inner">
+    <div class="map-info">
+      <div class="section-tag reveal">Zonas de Plantação</div>
+      <h2 class="section-title reveal">Cada ponto é uma <em>floresta</em> a nascer.</h2>
+      <p class="section-lead reveal">Começamos em Portugal — nas zonas mais devastadas pelos incêndios — e expandimos para o Brasil e Indonésia.</p>
+
+      <div class="map-zones reveal">
+        <div class="zone-row">
+          <div class="zone-dot" style="background:#3dff7a; animation-delay:0s;"></div>
+          <span class="zone-name">Pedrógão Grande, Leiria</span>
+          <span class="zone-trees">Fase 1</span>
+        </div>
+        <div class="zone-row">
+          <div class="zone-dot" style="background:#3dff7a; animation-delay:0.5s;"></div>
+          <span class="zone-name">Serra de Monchique, Algarve</span>
+          <span class="zone-trees">Fase 1</span>
+        </div>
+        <div class="zone-row">
+          <div class="zone-dot" style="background:#d4a843; animation-delay:1s;"></div>
+          <span class="zone-name">Pinhal Interior, Coimbra</span>
+          <span class="zone-trees">Fase 2</span>
+        </div>
+        <div class="zone-row">
+          <div class="zone-dot" style="background:#d4a843; animation-delay:1.5s;"></div>
+          <span class="zone-name">Serra da Estrela, Guarda</span>
+          <span class="zone-trees">Fase 2</span>
+        </div>
+        <div class="zone-row">
+          <div class="zone-dot" style="background:#60a5fa; animation-delay:2s;"></div>
+          <span class="zone-name">Trás-os-Montes, Bragança</span>
+          <span class="zone-trees">Fase 3</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SVG Map of Portugal -->
+    <div class="map-visual reveal">
+      <div class="map-frame">
+        <svg class="portugal-map" viewBox="0 0 280 420" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="mapGlow">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <!-- Portugal mainland silhouette (simplified) -->
+          <path d="M 95 30
+            L 115 28 L 140 25 L 165 30 L 180 40 L 185 55
+            L 188 70 L 190 90 L 188 110 L 185 130
+            L 190 150 L 192 170 L 188 190
+            L 192 210 L 190 230 L 185 250
+            L 188 270 L 185 290 L 180 310
+            L 175 330 L 170 350 L 160 365
+            L 145 375 L 130 380 L 115 378
+            L 100 370 L 88 355 L 82 340
+            L 78 320 L 75 300 L 78 280
+            L 75 260 L 72 240 L 75 220
+            L 72 200 L 70 180 L 68 160
+            L 65 140 L 68 120 L 70 100
+            L 72 80 L 75 60 L 85 42 Z"
+            fill="#122a18" stroke="#2d7a45" stroke-width="1.5" stroke-opacity="0.6"/>
+
+          <!-- Terrain texture lines -->
+          <path d="M 90 80 Q 130 75 170 82" stroke="#1c4226" stroke-width="1" opacity="0.5" fill="none"/>
+          <path d="M 85 150 Q 135 143 185 152" stroke="#1c4226" stroke-width="1" opacity="0.4" fill="none"/>
+          <path d="M 80 240 Q 130 232 185 242" stroke="#1c4226" stroke-width="1" opacity="0.3" fill="none"/>
+
+          <!-- Rivers (Tejo, Douro approximated) -->
+          <path d="M 75 200 Q 110 190 140 195 Q 165 198 188 190"
+                stroke="#1a5c35" stroke-width="1.5" fill="none" stroke-dasharray="3,2" opacity="0.6"/>
+          <path d="M 75 140 Q 100 132 130 135 Q 155 137 185 130"
+                stroke="#1a5c35" stroke-width="1.5" fill="none" stroke-dasharray="3,2" opacity="0.5"/>
+
+          <!-- Planting zone pins -->
+          <!-- Pedrógão (Leiria zone) -->
+          <g class="map-pin" transform="translate(130, 175)">
+            <circle class="pin-pulse" cx="0" cy="0" r="8" fill="#3dff7a" opacity="0.15" filter="url(#mapGlow)"/>
+            <circle cx="0" cy="0" r="5" fill="#3dff7a" opacity="0.9"/>
+            <circle cx="0" cy="0" r="2" fill="#060e08"/>
+            <!-- Tooltip -->
+            <g class="pin-tooltip">
+              <rect x="10" y="-14" width="120" height="24" rx="6" fill="#0d1f12" stroke="#3dff7a" stroke-width="0.5" stroke-opacity="0.5"/>
+              <text x="70" y="2" text-anchor="middle" font-family="monospace" font-size="8" fill="#3dff7a">Pedrógão · Fase 1</text>
+            </g>
+          </g>
+
+          <!-- Monchique (Algarve) -->
+          <g class="map-pin" transform="translate(105, 342)">
+            <circle class="pin-pulse" cx="0" cy="0" r="8" fill="#3dff7a" opacity="0.15" filter="url(#mapGlow)" style="animation-delay:0.8s"/>
+            <circle cx="0" cy="0" r="5" fill="#3dff7a" opacity="0.9"/>
+            <circle cx="0" cy="0" r="2" fill="#060e08"/>
+            <g class="pin-tooltip">
+              <rect x="10" y="-14" width="130" height="24" rx="6" fill="#0d1f12" stroke="#3dff7a" stroke-width="0.5" stroke-opacity="0.5"/>
+              <text x="75" y="2" text-anchor="middle" font-family="monospace" font-size="8" fill="#3dff7a">Monchique · Fase 1</text>
+            </g>
+          </g>
+
+          <!-- Pinhal Interior (Coimbra) -->
+          <g class="map-pin" transform="translate(118, 210)">
+            <circle class="pin-pulse" cx="0" cy="0" r="7" fill="#d4a843" opacity="0.2" filter="url(#mapGlow)" style="animation-delay:1.2s"/>
+            <circle cx="0" cy="0" r="4" fill="#d4a843" opacity="0.9"/>
+            <circle cx="0" cy="0" r="1.5" fill="#060e08"/>
+            <g class="pin-tooltip">
+              <rect x="10" y="-14" width="120" height="24" rx="6" fill="#0d1f12" stroke="#d4a843" stroke-width="0.5" stroke-opacity="0.5"/>
+              <text x="70" y="2" text-anchor="middle" font-family="monospace" font-size="8" fill="#d4a843">Coimbra · Fase 2</text>
+            </g>
+          </g>
+
+          <!-- Serra da Estrela -->
+          <g class="map-pin" transform="translate(152, 162)">
+            <circle class="pin-pulse" cx="0" cy="0" r="7" fill="#d4a843" opacity="0.2" filter="url(#mapGlow)" style="animation-delay:1.8s"/>
+            <circle cx="0" cy="0" r="4" fill="#d4a843" opacity="0.9"/>
+            <circle cx="0" cy="0" r="1.5" fill="#060e08"/>
+            <g class="pin-tooltip">
+              <rect x="-130" y="-14" width="120" height="24" rx="6" fill="#0d1f12" stroke="#d4a843" stroke-width="0.5" stroke-opacity="0.5"/>
+              <text x="-70" y="2" text-anchor="middle" font-family="monospace" font-size="8" fill="#d4a843">Estrela · Fase 2</text>
+            </g>
+          </g>
+
+          <!-- Trás-os-Montes -->
+          <g class="map-pin" transform="translate(155, 68)">
+            <circle class="pin-pulse" cx="0" cy="0" r="6" fill="#60a5fa" opacity="0.2" filter="url(#mapGlow)" style="animation-delay:2.5s"/>
+            <circle cx="0" cy="0" r="3.5" fill="#60a5fa" opacity="0.8"/>
+            <circle cx="0" cy="0" r="1.5" fill="#060e08"/>
+            <g class="pin-tooltip">
+              <rect x="-130" y="-14" width="120" height="24" rx="6" fill="#0d1f12" stroke="#60a5fa" stroke-width="0.5" stroke-opacity="0.5"/>
+              <text x="-70" y="2" text-anchor="middle" font-family="monospace" font-size="8" fill="#60a5fa">Bragança · Fase 3</text>
+            </g>
+          </g>
+
+          <!-- Lisboa marker -->
+          <g transform="translate(95, 256)">
+            <circle cx="0" cy="0" r="3" fill="#eef5f0" opacity="0.4"/>
+            <text x="7" y="4" font-family="monospace" font-size="8" fill="rgba(238,245,240,0.35)">Lisboa</text>
+          </g>
+
+          <!-- Porto marker -->
+          <g transform="translate(88, 110)">
+            <circle cx="0" cy="0" r="3" fill="#eef5f0" opacity="0.4"/>
+            <text x="7" y="4" font-family="monospace" font-size="8" fill="rgba(238,245,240,0.35)">Porto</text>
+          </g>
+        </svg>
+
+        <div class="map-legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#3dff7a;"></div>
+            Fase 1 · Ativo
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#d4a843;"></div>
+            Fase 2 · Em breve
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#60a5fa;"></div>
+            Fase 3 · Planeado
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider-full"></div>
+
+<!-- ── TOKENOMICS ── -->
+<div class="token-section" id="tokenomics">
+  <div class="token-inner">
+    <div class="section-tag reveal">Tokenomics</div>
+    <h2 class="section-title reveal">Simples. Deflacionário. <em>Real.</em></h2>
+    <p class="section-lead reveal">Cada token tem um ativo físico correspondente. O supply máximo é determinado pelas árvores verificadas no solo.</p>
+
+    <div class="token-grid">
+      <!-- Stats -->
+      <div class="token-card reveal">
+        <span class="token-card-icon">🪙</span>
+        <span class="token-card-value">$TRE</span>
+        <span class="token-card-label">Ticker · Polygon ERC-20</span>
+        <p class="token-card-desc">Token na rede Polygon com gas fees inferiores a $0.01 por transação. Acessível globalmente a qualquer pessoa.</p>
+      </div>
+
+      <div class="token-card reveal" style="transition-delay:0.1s">
+        <span class="token-card-icon">📦</span>
+        <span class="token-card-value">100M</span>
+        <span class="token-card-label">Supply Inicial</span>
+        <p class="token-card-desc">Emissão inicial de 100 milhões de tokens. Supply máximo de 1 trilião — vinculado ao número de árvores verificadas.</p>
+      </div>
+
+      <div class="token-card reveal" style="transition-delay:0.2s">
+        <span class="token-card-icon">🔥</span>
+        <span class="token-card-value">2%</span>
+        <span class="token-card-label">Burn por Transação</span>
+        <p class="token-card-desc">2% de cada transação são queimados permanentemente. Menos tokens em circulação significa mais valor por token.</p>
+      </div>
+
+      <div class="token-card reveal" style="transition-delay:0.1s">
+        <span class="token-card-icon">💎</span>
+        <span class="token-card-value">30%</span>
+        <span class="token-card-label">Receita para Stakers</span>
+        <p class="token-card-desc">30% da receita gerada pela venda de créditos de carbono é distribuída em USDC aos detentores de $TRE em staking.</p>
+      </div>
+
+      <!-- Donut Chart -->
+      <div class="token-card token-donut-card reveal" style="transition-delay:0.2s">
+        <svg class="donut-svg" viewBox="0 0 180 180">
+          <!-- Background -->
+          <circle cx="90" cy="90" r="62" fill="none" stroke="#1c4226" stroke-width="28"/>
+          <!-- Segments (circumference ≈ 390) -->
+          <!-- Reforestation 40% = 156 -->
+          <circle cx="90" cy="90" r="62" fill="none" stroke="#3dff7a" stroke-width="28"
+            stroke-dasharray="156 234" stroke-dashoffset="0" transform="rotate(-90 90 90)" opacity="0.9"/>
+          <!-- ICO 20% = 78 -->
+          <circle cx="90" cy="90" r="62" fill="none" stroke="#d4a843" stroke-width="28"
+            stroke-dasharray="78 312" stroke-dashoffset="-156" transform="rotate(-90 90 90)" opacity="0.9"/>
+          <!-- Team 15% = 58.5 -->
+          <circle cx="90" cy="90" r="62" fill="none" stroke="#2d7a45" stroke-width="28"
+            stroke-dasharray="59 331" stroke-dashoffset="-234" transform="rotate(-90 90 90)" opacity="0.9"/>
+          <!-- Community 12% = 46.8 -->
+          <circle cx="90" cy="90" r="62" fill="none" stroke="#60a5fa" stroke-width="28"
+            stroke-dasharray="47 343" stroke-dashoffset="-293" transform="rotate(-90 90 90)" opacity="0.9"/>
+          <!-- Liquidity 13% = 50.7 -->
+          <circle cx="90" cy="90" r="62" fill="none" stroke="#a78bfa" stroke-width="28"
+            stroke-dasharray="51 339" stroke-dashoffset="-340" transform="rotate(-90 90 90)" opacity="0.9"/>
+
+          <!-- Center -->
+          <circle cx="90" cy="90" r="47" fill="#0d1f12"/>
+          <text x="90" y="85" class="donut-label" text-anchor="middle" dy="0">100M</text>
+          <text x="90" y="100" class="donut-label" text-anchor="middle" dy="0">TOKENS</text>
+        </svg>
+
+        <div class="legend-grid">
+          <div class="legend-entry"><div class="legend-swatch" style="background:#3dff7a;"></div>Reflorestação 40%</div>
+          <div class="legend-entry"><div class="legend-swatch" style="background:#d4a843;"></div>ICO Público 20%</div>
+          <div class="legend-entry"><div class="legend-swatch" style="background:#2d7a45;"></div>Equipa 15%</div>
+          <div class="legend-entry"><div class="legend-swatch" style="background:#60a5fa;"></div>Comunidade 12%</div>
+          <div class="legend-entry"><div class="legend-swatch" style="background:#a78bfa;"></div>Liquidez 13%</div>
+        </div>
+      </div>
+
+      <div class="token-card reveal" style="transition-delay:0.3s">
+        <span class="token-card-icon">📅</span>
+        <span class="token-card-value">12M</span>
+        <span class="token-card-label">Vesting Equipa</span>
+        <p class="token-card-desc">Os tokens da equipa estão bloqueados por contrato durante 12 meses. Transparência total — podes verificar on-chain.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider-full"></div>
+
+<!-- ── EMAIL CAPTURE ── -->
+<div class="email-section" id="notify">
+  <div class="email-inner">
+    <div class="email-info">
+      <div class="section-tag reveal">Pré-Registo</div>
+      <h2 class="email-info reveal">
+        Sê o primeiro a <em>plantar</em> na blockchain.
+      </h2>
+      <p class="section-lead reveal" style="margin-top:16px;">
+        Regista-te agora para acesso antecipado ao ICO, preço de pre-sale ($0.03 vs $0.05 público) e actualizações exclusivas do projeto.
+      </p>
+
+      <div class="email-perks reveal">
+        <div class="perk">
+          <div class="perk-icon">🌿</div>
+          <span>Acesso à pre-sale com 40% de desconto face ao preço público de ICO</span>
+        </div>
+        <div class="perk">
+          <div class="perk-icon">📍</div>
+          <span>Escolhe a zona de Portugal onde a tua primeira árvore é plantada</span>
+        </div>
+        <div class="perk">
+          <div class="perk-icon">🏅</div>
+          <span>Badge NFT exclusivo de "Fundador" — para os primeiros 1.000 registos</span>
+        </div>
+        <div class="perk">
+          <div class="perk-icon">📊</div>
+          <span>Relatórios mensais privados com o crescimento do projeto antes de serem públicos</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="email-form-wrap reveal">
+      <div class="counter-badge">
+        <span class="live-dot"></span>
+        <span id="signupCount">247</span> pessoas já registadas
+      </div>
+
+      <div class="form-title">Garantir Acesso Antecipado</div>
+      <div class="form-subtitle">ICO previsto para Q2 2025</div>
+
+      <div id="emailForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nome</label>
+            <input type="text" id="nameInput" placeholder="O teu nome">
+          </div>
+          <div class="form-group">
+            <label>País</label>
+            <select id="countryInput">
+              <option value="">Seleciona...</option>
+              <option value="pt" selected>🇵🇹 Portugal</option>
+              <option value="br">🇧🇷 Brasil</option>
+              <option value="es">🇪🇸 Espanha</option>
+              <option value="uk">🇬🇧 Reino Unido</option>
+              <option value="de">🇩🇪 Alemanha</option>
+              <option value="other">Outro</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="emailInput" placeholder="email@exemplo.com">
+        </div>
+
+        <div class="form-group">
+          <label>Tenho interesse em</label>
+          <select id="interestInput">
+            <option value="investor">💰 Investir no ICO</option>
+            <option value="holder">🌳 Comprar árvores / tokens</option>
+            <option value="corporate">🏢 Parceria empresarial (carbono)</option>
+            <option value="ong">🤝 Parceria ONG / ambiental</option>
+            <option value="dev">💻 Contribuir para o projeto</option>
+          </select>
+        </div>
+
+        <button class="form-submit" onclick="handleSubmit()">
+          Garantir Acesso Antecipado →
+        </button>
+
+        <p class="form-note">
+          Sem spam. Apenas actualizações do projeto.<br>
+          Podes cancelar a qualquer momento.
+        </p>
+      </div>
+
+      <div class="form-success" id="formSuccess">
+        <span class="success-icon">🌱</span>
+        <h3>Estás dentro!</h3>
+        <p>Bem-vindo ao TERRA Protocol, <span id="successName"></span>.<br>
+        Vais receber o teu link de acesso antecipado assim que o ICO abrir.</p>
+        <br>
+        <p style="font-family: var(--mono); font-size:11px; color: var(--biolum); letter-spacing:2px; margin-top:16px;">
+          PARTILHA COM ALGUÉM QUE DEVE SABER ↓
+        </p>
+        <div style="display:flex; gap:12px; justify-content:center; margin-top:16px; flex-wrap:wrap;">
+          <a href="https://twitter.com/intent/tweet?text=Acabei+de+garantir+acesso+antecipado+ao+%24TRE+%E2%80%94+o+token+que+planta+%C3%A1rvores+reais+em+Portugal+com+verifica%C3%A7%C3%A3o+por+sat%C3%A9lite.+%F0%9F%8C%B3%E2%9B%93&url=https://terra-protocol.io"
+             target="_blank"
+             style="font-family:var(--mono); font-size:11px; letter-spacing:2px; color:var(--ink); background:var(--biolum); padding:10px 20px; border-radius:100px; text-decoration:none; text-transform:uppercase;">
+            Partilhar no X
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── WHITEPAPER ── -->
+<section class="wp-section" id="whitepaper">
+  <div class="section-tag reveal">Documentação</div>
+  <h2 class="section-title reveal">Lê tudo. <em>Verifica tudo.</em></h2>
+  <p class="section-lead reveal">Transparência total. O código, os dados e a estratégia são públicos.</p>
+
+  <div class="wp-grid">
+    <a href="#" class="wp-card reveal">
+      <div class="wp-card-tag">Documento Principal</div>
+      <h3>Whitepaper v1.0</h3>
+      <p>Conceito completo, tokenomics detalhados, modelo de receita de créditos de carbono, estrutura legal e roadmap 2025–2030.</p>
+      <div class="wp-card-link">Ler Whitepaper</div>
+      <div class="wp-card-bg">📄</div>
+    </a>
+
+    <a href="#" class="wp-card reveal" style="transition-delay:0.1s;">
+      <div class="wp-card-tag">Código Aberto</div>
+      <h3>Smart Contract</h3>
+      <p>O contrato ERC-20 verificado no PolygonScan. Podes auditar cada linha de código antes de investires. Zero surpresas.</p>
+      <div class="wp-card-link">Ver no PolygonScan</div>
+      <div class="wp-card-bg">⛓</div>
+    </a>
+
+    <a href="#" class="wp-card reveal" style="transition-delay:0.2s;">
+      <div class="wp-card-tag">Dados em Tempo Real</div>
+      <h3>Dashboard Público</h3>
+      <p>Árvores plantadas, CO₂ absorvido, receita de carbono e distribuição de tokens — tudo público, atualizado automaticamente.</p>
+      <div class="wp-card-link">Ver Dashboard</div>
+      <div class="wp-card-bg">📊</div>
+    </a>
+
+    <a href="mailto:info@reflorestar.pt" class="wp-card reveal" style="transition-delay:0.3s; border-color: rgba(212,168,67,0.15);">
+      <div class="wp-card-tag" style="color:var(--amber);">Parceiro Oficial</div>
+      <h3>ReflorestarPT</h3>
+      <p>A nossa parceira de reflorestação em Portugal. ONG certificada com taxa de sobrevivência de 50–90% e projetos de Norte a Sul do país.</p>
+      <div class="wp-card-link" style="color:var(--amber);">Ver Parceiro</div>
+      <div class="wp-card-bg">🌿</div>
+    </a>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="logo">TERRA</span>
+      <p>O protocolo que planta árvores reais na blockchain. Verificadas por satélite. Geridas pela comunidade. Para o planeta.</p>
+      <div style="margin-top:24px; display:flex; gap:12px;">
+        <a href="#" style="font-family:var(--mono); font-size:10px; letter-spacing:2px; color:var(--ghost); text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='var(--biolum)'" onmouseout="this.style.color='var(--ghost)'">TWITTER</a>
+        <a href="#" style="font-family:var(--mono); font-size:10px; letter-spacing:2px; color:var(--ghost); text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='var(--biolum)'" onmouseout="this.style.color='var(--ghost)'">DISCORD</a>
+        <a href="#" style="font-family:var(--mono); font-size:10px; letter-spacing:2px; color:var(--ghost); text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='var(--biolum)'" onmouseout="this.style.color='var(--ghost)'">TELEGRAM</a>
+        <a href="#" style="font-family:var(--mono); font-size:10px; letter-spacing:2px; color:var(--ghost); text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='var(--biolum)'" onmouseout="this.style.color='var(--ghost)'">GITHUB</a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>Projeto</h4>
+      <a href="#how">Como Funciona</a>
+      <a href="#map">Mapa de Plantação</a>
+      <a href="#tokenomics">Tokenomics</a>
+      <a href="#whitepaper">Whitepaper</a>
+      <a href="#">Roadmap</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Comunidade</h4>
+      <a href="#">Discord</a>
+      <a href="#">Telegram</a>
+      <a href="#">Twitter / X</a>
+      <a href="#">Gitcoin</a>
+      <a href="#">Contacto</a>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© 2025 TERRA PROTOCOL · TODOS OS DIREITOS RESERVADOS</span>
+    <span>$TRE · POLYGON · ERC-20</span>
+    <span>terra-protocol.io</span>
+  </div>
+</footer>
+
+<!-- ─────────────────────────────────────
+   JAVASCRIPT
+───────────────────────────────────── -->
+<script>
+/* ── Custom Cursor ── */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, input, select, .map-pin').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '16px';
+    cursor.style.height = '16px';
+    ring.style.width = '48px';
+    ring.style.height = '48px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '8px';
+    cursor.style.height = '8px';
+    ring.style.width = '32px';
+    ring.style.height = '32px';
+  });
+});
+
+/* ── Scroll Reveal ── */
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(r => observer.observe(r));
+
+/* ── Tree Counter Animation ── */
+function animateCounter(el, target, duration) {
+  let start = 0;
+  const step = timestamp => {
+    if (!start) start = timestamp;
+    const progress = Math.min((timestamp - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.floor(eased * target).toLocaleString('pt-PT') + (progress < 1 ? '' : '');
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = target.toLocaleString('pt-PT');
+  };
+  requestAnimationFrame(step);
+}
+
+const counterEl = document.getElementById('treeCounter');
+const counterObs = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) {
+    animateCounter(counterEl, 1000000, 2000);
+    counterObs.unobserve(counterEl);
+  }
+}, { threshold: 0.5 });
+counterObs.observe(counterEl);
+
+/* ── Signup Counter (simulated) ── */
+let count = 247;
+setInterval(() => {
+  if (Math.random() > 0.7) {
+    count++;
+    const el = document.getElementById('signupCount');
+    if (el) el.textContent = count;
+  }
+}, 4000);
+
+/* ── Form Submit ── */
+function handleSubmit() {
+  const name = document.getElementById('nameInput').value.trim();
+  const email = document.getElementById('emailInput').value.trim();
+
+  if (!name) { alert('Por favor insere o teu nome.'); return; }
+  if (!email || !email.includes('@')) { alert('Por favor insere um email válido.'); return; }
+
+  // Simulate submission
+  const btn = document.querySelector('.form-submit');
+  btn.textContent = 'A registar...';
+  btn.style.opacity = '0.7';
+
+  setTimeout(() => {
+    document.getElementById('emailForm').style.display = 'none';
+    const success = document.getElementById('formSuccess');
+    success.style.display = 'block';
+    document.getElementById('successName').textContent = name;
+    count++;
+    const countEl = document.getElementById('signupCount');
+    if (countEl) countEl.textContent = count;
+  }, 1200);
+}
+
+/* Allow Enter key on form */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('emailInput') === document.activeElement) {
+    handleSubmit();
+  }
+});
+</script>
+</body>
+</html>
